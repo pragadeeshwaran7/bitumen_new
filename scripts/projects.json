@@ -1,0 +1,86 @@
+{
+  "categories": {
+    "product": "Product Design",
+    "uiux": "UI/UX Design",
+    "graphic": "Graphic Design"
+  },
+  "projects": [
+    {
+      "slug": "levique",
+      "title": "Levique",
+      "category": "product",
+      "home": true,
+      "card": "assets/img/levique.webp",
+      "summary": "A levitating lamp with two magnetically suspended, spiral-cut cones that create a dynamic interplay of form and light, anchored by a sleek vertical stand.",
+      "duration": "2 weeks",
+      "tools": ["Fusion 360", "Photoshop"]
+    },
+    {
+      "slug": "pet-zero",
+      "title": "PET Zero",
+      "category": "product",
+      "home": true,
+      "card": "assets/img/petzero.webp",
+      "case": "petzero",
+      "summary": "A compact, cost-effective PET filament maker that turns discarded plastic bottles into high-quality 3D-printing filament, making plastic recycling accessible.",
+      "duration": "8 weeks",
+      "tools": ["Fusion 360", "Photoshop"]
+    },
+    {
+      "slug": "packaging-design",
+      "title": "Packaging Design",
+      "category": "graphic",
+      "home": true,
+      "card": "assets/img/packaging.webp",
+      "case": null,
+      "summary": "Packaging and gift-box concepts for festive and everyday products, designed around shelf presence and the unboxing moment.",
+      "duration": null,
+      "tools": ["Illustrator", "Photoshop"]
+    },
+    {
+      "slug": "journey-joy",
+      "title": "Journey Joy",
+      "category": "uiux",
+      "home": true,
+      "card": "assets/img/journeyjoy.webp",
+      "case": "journeyjoy",
+      "narrow": true,
+      "summary": "A travel app built around intuitive navigation, personalised itineraries and effortless trip planning, making every journey simple to discover and plan.",
+      "duration": "1 week",
+      "tools": ["Figma", "Illustrator"]
+    },
+    {
+      "slug": "brew-buddy",
+      "title": "Brew Buddy",
+      "category": "uiux",
+      "home": true,
+      "card": "assets/img/brewbuddy.webp",
+      "case": "brewbuddy",
+      "narrow": true,
+      "summary": "A sleek coffee app designed for personalised discovery, easy ordering and seamless navigation, making every coffee choice simple and enjoyable.",
+      "duration": "1 week",
+      "tools": ["Figma", "Illustrator"]
+    },
+    {
+      "slug": "frosting-fantasy",
+      "title": "Frosting Fantasy",
+      "category": "uiux",
+      "home": true,
+      "card": "assets/img/frosting.webp",
+      "case": "frosting",
+      "summary": "A delightful cake app designed for customisation, discovery and effortless ordering, making every celebration more creative, personal and memorable.",
+      "duration": "1 week",
+      "tools": ["Figma", "Illustrator"]
+    },
+    {
+      "slug": "puresail",
+      "title": "Puresail",
+      "category": "product",
+      "home": false,
+      "card": "assets/img/puresail.webp",
+      "summary": "A boat-shaped water purifier that stores water in its hull, runs on solar power and reuses wastewater for hydroponics, built to sit naturally in modern kitchens.",
+      "duration": "2 weeks",
+      "tools": ["Fusion 360", "Photoshop"]
+    }
+  ]
+}

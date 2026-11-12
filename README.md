@@ -1,16 +1,28 @@
-# mobile_app
+# Swetha S J — Portfolio
 
-A new Flutter project.
+Static site built from the "Swe's Portfolio" Figma file. No framework, no build step needed to host it.
 
-## Getting Started
+## Preview locally
+    python3 -m http.server 8765      # then open http://localhost:8765
 
-This project is a starting point for a Flutter application.
+## Deploy
+Upload everything **except `design-source/` and `scripts/`** to any static host
+(Netlify drop, Vercel, GitHub Pages, Cloudflare Pages).
 
-A few resources to get you started if this is your first Flutter project:
+## Editing projects
+Project titles, summaries, durations and tools live in `scripts/projects.json`.
+After editing, regenerate the project pages, `work.html` and the homepage cards:
 
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
+    python3 scripts/build.py
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Adding / updating a case study
+Export the Figma frame as PNG, then slice it into web images:
+
+    scripts/slice.sh path/to/export.png assets/case/<name> <name>
+    python3 scripts/build.py
+
+(`<name>` must match the project's `case` value in projects.json — or its slug if `case` isn't set.)
+
+## Still to fill in
+- `index.html`: real email address and LinkedIn URL (search for `TODO`)
+- `assets/Swetha-SJ-Resume.pdf`: add the resume file
