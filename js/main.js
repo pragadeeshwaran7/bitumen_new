@@ -45,6 +45,74 @@
     items.forEach((el) => el.classList.add('is-visible'));
   }
 
+  // Hero: grid cells light up under the cursor and fade out, leaving a short trail.
+  const hero = document.querySelector('.hero');
+  const trail = hero && hero.querySelector('.hero__trail');
+  if (trail && matchMedia('(hover: hover) and (pointer: fine)').matches &&
+      !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const CELL = 25;          // must match the CSS grid size on .hero::before
+    const FADE = 1100;        // ms for a lit cell to fade out
+    const ctx = trail.getContext('2d');
+    const cells = new Map();  // "col,row" -> intensity 0..1
+    let last = null, raf = 0, prev = 0, dpr = 1;
+
+    const resize = () => {
+      dpr = Math.min(devicePixelRatio || 1, 2);
+      trail.width = hero.clientWidth * dpr;
+      trail.height = hero.clientHeight * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    new ResizeObserver(resize).observe(hero);
+    resize();
+
+    const light = (c, r, v) => {
+      const k = c + ',' + r;
+      if ((cells.get(k) || 0) < v) cells.set(k, v);
+    };
+    const hit = (x, y) => {
+      const c = Math.floor(x / CELL), r = Math.floor(y / CELL);
+      light(c, r, 1);
+      light(c - 1, r, 0.6); light(c + 1, r, 0.6);
+      light(c, r - 1, 0.6); light(c, r + 1, 0.6);
+    };
+
+    const draw = (t) => {
+      const dt = prev ? t - prev : 16;
+      prev = t;
+      ctx.clearRect(0, 0, trail.width, trail.height);
+      ctx.shadowColor = 'rgba(70, 110, 255, 0.9)';
+      ctx.shadowBlur = 6;
+      for (const [k, v] of cells) {
+        const a = v - dt / FADE;
+        if (a <= 0) { cells.delete(k); continue; }
+        cells.set(k, a);
+        const [c, r] = k.split(',').map(Number);
+        const x = c * CELL + 0.5, y = r * CELL + 0.5;
+        ctx.fillStyle = `rgba(60, 90, 255, ${a * 0.12})`;
+        ctx.fillRect(x, y, CELL, CELL);
+        ctx.strokeStyle = `rgba(90, 130, 255, ${Math.min(1, a * 1.2)})`;
+        ctx.lineWidth = 1.2;
+        ctx.strokeRect(x, y, CELL, CELL);
+      }
+      raf = cells.size ? requestAnimationFrame(draw) : 0;
+      if (!raf) prev = 0;
+    };
+
+    hero.addEventListener('pointermove', (e) => {
+      const b = hero.getBoundingClientRect();
+      const x = e.clientX - b.left, y = e.clientY - b.top;
+      // fill in cells between samples so fast moves leave a continuous trail
+      if (last) {
+        const steps = Math.ceil(Math.hypot(x - last.x, y - last.y) / (CELL / 2));
+        for (let i = 1; i < steps; i++) hit(last.x + ((x - last.x) * i) / steps, last.y + ((y - last.y) * i) / steps);
+      }
+      hit(x, y);
+      last = { x, y };
+      if (!raf) raf = requestAnimationFrame(draw);
+    });
+    hero.addEventListener('pointerleave', () => { last = null; });
+  }
+
   // "Three worlds" wheel: rotates one step (60deg) clockwise every few seconds.
   const wheel = document.querySelector('.wheel');
   if (wheel) {
