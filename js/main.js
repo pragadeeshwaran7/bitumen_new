@@ -72,26 +72,26 @@
     const hit = (x, y) => {
       const c = Math.floor(x / CELL), r = Math.floor(y / CELL);
       light(c, r, 1);
-      light(c - 1, r, 0.6); light(c + 1, r, 0.6);
-      light(c, r - 1, 0.6); light(c, r + 1, 0.6);
+      light(c - 1, r, 0.45); light(c + 1, r, 0.45);
+      light(c, r - 1, 0.45); light(c, r + 1, 0.45);
     };
 
     const draw = (t) => {
       const dt = prev ? t - prev : 16;
       prev = t;
       ctx.clearRect(0, 0, trail.width, trail.height);
-      ctx.shadowColor = 'rgba(70, 110, 255, 0.9)';
-      ctx.shadowBlur = 6;
+      ctx.shadowColor = 'rgba(70, 110, 255, 0.45)';
+      ctx.shadowBlur = 3;
       for (const [k, v] of cells) {
         const a = v - dt / FADE;
         if (a <= 0) { cells.delete(k); continue; }
         cells.set(k, a);
         const [c, r] = k.split(',').map(Number);
         const x = c * CELL + 0.5, y = r * CELL + 0.5;
-        ctx.fillStyle = `rgba(60, 90, 255, ${a * 0.12})`;
+        ctx.fillStyle = `rgba(60, 90, 255, ${a * 0.05})`;
         ctx.fillRect(x, y, CELL, CELL);
-        ctx.strokeStyle = `rgba(90, 130, 255, ${Math.min(1, a * 1.2)})`;
-        ctx.lineWidth = 1.2;
+        ctx.strokeStyle = `rgba(90, 130, 255, ${a * 0.55})`;
+        ctx.lineWidth = 1;
         ctx.strokeRect(x, y, CELL, CELL);
       }
       raf = cells.size ? requestAnimationFrame(draw) : 0;
