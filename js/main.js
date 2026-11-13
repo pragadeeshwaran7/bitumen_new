@@ -45,6 +45,41 @@
     items.forEach((el) => el.classList.add('is-visible'));
   }
 
+  // "Three worlds" wheel: rotates one step (60deg) clockwise every few seconds.
+  const wheel = document.querySelector('.wheel');
+  if (wheel) {
+    const panels = [...wheel.querySelectorAll('.world')];
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+    let rot = 60, inView = false, paused = false, timer = null;
+
+    // Only the three panels in the upper half are reachable by keyboard / screen readers.
+    const sync = () => {
+      wheel.style.setProperty('--rot', rot + 'deg');
+      panels.forEach((p) => {
+        const a = (((parseFloat(p.style.getPropertyValue('--a')) + rot) % 360) + 360) % 360;
+        const shown = a === 0 || a === 60 || a === 300;
+        p.toggleAttribute('aria-hidden', !shown);
+        p.classList.toggle('is-back', !shown);
+        p.tabIndex = shown ? 0 : -1;
+      });
+    };
+    const tick = () => { if (inView && !paused && !document.hidden) { rot += 60; sync(); } };
+    const start = () => { if (!timer && !reduce.matches) timer = setInterval(tick, 3200); };
+    const stop = () => { clearInterval(timer); timer = null; };
+
+    const stage = wheel.closest('.worlds__stage');
+    stage.addEventListener('focusin', () => (paused = true));
+    stage.addEventListener('focusout', () => (paused = false));
+    reduce.addEventListener?.('change', () => (reduce.matches ? stop() : start()));
+
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(([e]) => { inView = e.isIntersecting; }, { threshold: 0.25 }).observe(stage);
+    } else inView = true;
+
+    sync();
+    start();
+  }
+
   // Work page filters (work.html#product / #uiux / #graphic)
   const filters = document.querySelector('.filters');
   if (filters) {
