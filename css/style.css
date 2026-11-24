@@ -556,3 +556,23 @@ h1, h2, h3, p { margin: 0; }
 .filters button[aria-pressed="true"] { background: var(--grad); border-color: transparent; color: #0b0b14; font-weight: 600; }
 .project-card[hidden] { display: none; }
 .work-grid { margin-top: 50px; }
+
+/* ---------- Category pages: featured cover cards ---------- */
+.page-head--center { text-align: center; }
+.page-head--center .page-head__lead { margin-left: auto; margin-right: auto; }
+.covers {
+  display: flex; justify-content: center; flex-wrap: wrap;
+  gap: clamp(20px, 4vw, 56px);
+  margin-top: clamp(40px, 6vw, 70px);
+}
+.cover { display: flex; flex-direction: column; align-items: center; width: min(299px, 80vw); text-align: center; }
+.cover__img {
+  display: block; width: 100%; aspect-ratio: 299 / 500;
+  filter: drop-shadow(0 30px 50px rgba(0, 0, 0, 0.55));
+  transition: transform 0.6s var(--ease), filter 0.6s var(--ease);
+}
+.cover__img img { width: 100%; height: 100%; object-fit: cover; border-radius: 150px; }
+.cover:hover .cover__img { transform: translateY(-10px); filter: drop-shadow(0 40px 60px rgba(139, 92, 246, 0.35)); }
+.cover__text { margin-top: 22px; font-size: 14px; line-height: 1.6; color: var(--text-muted); }
+.cat-more { padding: clamp(60px, 8vw, 110px) var(--gutter) 20px; }
+.cat-more .project-grid { margin-top: clamp(40px, 5vw, 70px); }

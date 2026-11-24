@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-"""Generate project pages, the Work page, and homepage cards from projects.json.
+"""Generate project pages, category pages, the Work page and homepage cards from projects.json.
 
 Run from anywhere:  python3 scripts/build.py
 Edit scripts/projects.json (titles, summaries, durations, tools) and re-run.
 Case-study images live in assets/case/<case>/<case>-NN.webp (see scripts/slice.sh).
+A project is only published once its card or cover image exists, so half-imported
+projects never show up as broken cards.
 """
 import html
 import json
@@ -13,7 +15,15 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 DATA = json.loads((ROOT / "scripts" / "projects.json").read_text())
 CATS = DATA["categories"]
-PROJECTS = DATA["projects"]
+
+
+def exists(rel):
+    return bool(rel) and (ROOT / rel).exists()
+
+
+def card_img(p):
+    return p["card"] if exists(p.get("card")) else p.get("cover")
+
 
 FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com">\n'
          '  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n'
@@ -75,25 +85,41 @@ def foot(prefix):
 """
 
 
-def card(p, prefix, extra_attrs=""):
-    return f"""<a class="project-card reveal" href="{prefix}projects/{p['slug']}.html" data-category="{p['category']}"{extra_attrs}>
-            <div class="project-card__media"><img src="{prefix}{p['card']}" alt="{e(p['title'])}" loading="lazy" width="1000" height="666"></div>
+def card(p, prefix):
+    return f"""<a class="project-card reveal" href="{prefix}projects/{p['slug']}.html" data-category="{p['category']}">
+            <div class="project-card__media"><img src="{prefix}{card_img(p)}" alt="{e(p['title'])}" loading="lazy" width="1000" height="666"></div>
             <div class="project-card__body">
               <div class="project-card__head">
                 <h3 class="project-card__title">{e(p['title'])}</h3>
                 <span class="project-card__arrow">{ARROW}</span>
               </div>
-              <p class="project-card__tag">{e(CATS[p['category']])}</p>
+              <p class="project-card__tag">{e(CATS[p['category']]['name'])}</p>
               <p class="project-card__desc">{e(p['summary'])}</p>
             </div>
           </a>"""
 
 
+def cover(p, prefix):
+    return f"""<a class="cover reveal" href="{prefix}projects/{p['slug']}.html">
+            <span class="cover__img"><img src="{prefix}{p['cover']}" alt="{e(p['title'])}" loading="lazy" width="299" height="500"></span>
+            <span class="cover__text">{e(p['summary'])}</span>
+          </a>"""
+
+
 def case_images(p):
     folder = p.get("case", p["slug"])
-    if not folder:
-        return []
     return sorted((ROOT / "assets" / "case" / folder).glob(f"{folder}-*.webp"))
+
+
+ALL = DATA["projects"]
+def ready(p):
+    has_image = exists(p.get("card")) or exists(p.get("cover"))
+    # older homepage projects may show a placeholder page; new ones wait for their case study
+    return has_image and (p.get("home") or bool(case_images(p)))
+
+
+PROJECTS = [p for p in ALL if ready(p)]
+SKIPPED = [p["title"] for p in ALL if p not in PROJECTS]
 
 
 def image_size(path):
@@ -110,7 +136,8 @@ def image_size(path):
 
 def project_page(i, p):
     prefix = "../"
-    meta = [CATS[p["category"]]]
+    cat = CATS[p["category"]]
+    meta = [cat["name"]]
     if p.get("duration"):
         meta.append(p["duration"])
     meta += p.get("tools", [])
@@ -130,8 +157,8 @@ def project_page(i, p):
                 f'      <div class="case__frame{narrow}">\n        ' + "\n        ".join(tags) +
                 "\n      </div>\n    </section>")
     else:
-        body = (f'<section class="case" aria-label="{e(p["title"])}">\n'
-                f'      <div class="case__frame case__frame--narrow"><img src="{prefix}{p["card"]}" alt="{e(p["title"])}" width="1000" height="666"></div>\n'
+        body = (f'<section class="case case--pending" aria-label="{e(p["title"])}">\n'
+                f'      <div class="case__frame case__frame--narrow"><img src="{prefix}{card_img(p)}" alt="{e(p["title"])}"></div>\n'
                 f'    </section>\n'
                 f'    <p class="case-note">The full case study for this project is on its way.</p>')
 
@@ -143,7 +170,7 @@ def project_page(i, p):
   <main id="main">
     <header class="page-head">
       <div class="container">
-        <a class="page-head__back" href="{prefix}work.html">{BACK} All work</a>
+        <a class="page-head__back" href="{prefix}{cat['page']}.html">{BACK} {e(cat['name'])}</a>
         <h1 class="page-head__title">{e(p['title'])}</h1>
         <p class="page-head__lead">{e(p['summary'])}</p>
         <div class="page-head__meta">
@@ -167,9 +194,48 @@ def project_page(i, p):
     return out
 
 
+def category_page(key):
+    cat = CATS[key]
+    items = [p for p in PROJECTS if p["category"] == key]
+    featured = [p for p in items if p.get("featured") and exists(p.get("cover"))]
+    others = [p for p in items if p not in featured]
+    covers_html = ""
+    if featured:
+        covers_html = ('<div class="covers">\n          ' +
+                       "\n          ".join(cover(p, "") for p in featured) + "\n        </div>")
+    others_html = ""
+    if others:
+        others_html = f"""
+    <section class="container cat-more" aria-labelledby="more-title">
+      <span class="eyebrow">More {e(cat['name'])}</span>
+      <h2 class="section-title" id="more-title">More things <span class="accent">I’ve worked on.</span></h2>
+      <div class="project-grid">
+          {"\n          ".join(card(p, "") for p in others)}
+      </div>
+    </section>"""
+    out = head(f"{cat['name']} — Swetha S J", cat["lead"], "")
+    out += nav("", "work")
+    out += f"""
+  <main id="main">
+    <header class="page-head page-head--center">
+      <div class="container">
+        <a class="page-head__back" href="index.html#work">{BACK} Three worlds</a>
+        <h1 class="page-head__title">{e(cat['title'])}</h1>
+        <p class="page-head__lead">{e(cat['lead'])}</p>
+        {covers_html}
+      </div>
+    </header>
+{others_html}
+  </main>
+
+"""
+    out += foot("")
+    return out
+
+
 def work_page():
     buttons = ['<button type="button" data-filter="all" aria-pressed="true">All</button>']
-    buttons += [f'<button type="button" data-filter="{k}" aria-pressed="false">{e(v)}</button>' for k, v in CATS.items()]
+    buttons += [f'<button type="button" data-filter="{k}" aria-pressed="false">{e(v["name"])}</button>' for k, v in CATS.items()]
     cards = "\n          ".join(card(p, "") for p in PROJECTS)
     button_html = "\n          ".join(buttons)
     out = head("Work — Swetha S J", "Product design, UI/UX and graphic design projects by Swetha S J.", "")
@@ -197,26 +263,41 @@ def work_page():
     return out
 
 
-def inject_home_cards():
+def update_home():
     path = ROOT / "index.html"
     src = path.read_text()
     cards = "\n          ".join(card(p, "") for p in PROJECTS if p.get("home"))
-    new, n = re.subn(r"(<!-- cards:start[^>]*-->).*?(<!-- cards:end -->)",
+    src, n = re.subn(r"(<!-- cards:start[^>]*-->).*?(<!-- cards:end -->)",
                      lambda m: f"{m.group(1)}\n          {cards}\n          {m.group(2)}", src, flags=re.S)
     if n != 1:
         raise SystemExit("index.html: cards markers not found")
-    path.write_text(new)
+    # wheel panels open their category page
+    for key, cat in CATS.items():
+        src = re.sub(rf'href="(?:work\.html#{key}|{cat["page"]}\.html)"', f'href="{cat["page"]}.html"', src)
+    path.write_text(src)
 
 
 def main():
     (ROOT / "projects").mkdir(exist_ok=True)
+    keep = set()
     for i, p in enumerate(PROJECTS):
-        (ROOT / "projects" / f"{p['slug']}.html").write_text(project_page(i, p))
-        print(f"projects/{p['slug']}.html  ({len(case_images(p))} case images)")
+        name = f"{p['slug']}.html"
+        keep.add(name)
+        (ROOT / "projects" / name).write_text(project_page(i, p))
+        print(f"projects/{name}  ({len(case_images(p))} case images)")
+    for stale in (ROOT / "projects").glob("*.html"):
+        if stale.name not in keep:
+            stale.unlink()
+            print(f"removed stale projects/{stale.name}")
+    for key, cat in CATS.items():
+        (ROOT / f"{cat['page']}.html").write_text(category_page(key))
+        print(f"{cat['page']}.html")
     (ROOT / "work.html").write_text(work_page())
     print("work.html")
-    inject_home_cards()
-    print("index.html cards updated")
+    update_home()
+    print("index.html updated")
+    if SKIPPED:
+        print("waiting for images (not published yet):", ", ".join(SKIPPED))
 
 
 if __name__ == "__main__":

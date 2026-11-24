@@ -1,10 +1,98 @@
 {
   "categories": {
-    "product": "Product Design",
-    "uiux": "UI/UX Design",
-    "graphic": "Graphic Design"
+    "product": {
+      "name": "Product Design",
+      "page": "product-design",
+      "title": "Product Design",
+      "lead": "Designing useful, beautiful and meaningful products for real people — from research and sketches to CAD, prototypes and final renders."
+    },
+    "uiux": {
+      "name": "UI/UX Design",
+      "page": "uiux-design",
+      "title": "UI/UX Design",
+      "lead": "Digital experiences that feel simple, intuitive and meaningful — websites, platforms and apps designed end to end."
+    },
+    "graphic": {
+      "name": "Graphic Design",
+      "page": "graphic-design",
+      "title": "Graphic Design",
+      "lead": "Social posts, launch campaigns, brand material and packaging that make a product easy to notice and remember."
+    }
   },
   "projects": [
+    {
+      "slug": "velora",
+      "title": "Velora",
+      "category": "product",
+      "featured": true,
+      "cover": "assets/img/cover-velora.webp",
+      "summary": "An electric mobility vehicle for elderly users aged 60–75, combining the stability of a tricycle with the ease of a scooter for safe, comfortable everyday travel.",
+      "duration": null,
+      "tools": ["Fusion 360", "Autodesk Maya"]
+    },
+    {
+      "slug": "regen-x",
+      "title": "ReGen-X",
+      "category": "product",
+      "featured": true,
+      "cover": "assets/img/cover-regen-x.webp",
+      "summary": "A compact kitchen composter that turns daily wet waste into compost — hygienic, odour-free and sized to fit modern kitchens.",
+      "duration": null,
+      "tools": ["Fusion 360", "Photoshop"]
+    },
+    {
+      "slug": "puresail",
+      "title": "Puresail",
+      "category": "product",
+      "featured": true,
+      "cover": "assets/img/cover-puresail.webp",
+      "card": "assets/img/puresail.webp",
+      "summary": "A boat-shaped water purifier that stores water in its hull, runs on solar power and reuses wastewater for hydroponics, built to sit naturally in modern kitchens.",
+      "duration": "4 weeks",
+      "tools": ["Fusion 360", "Photoshop"]
+    },
+    {
+      "slug": "mentorship",
+      "title": "Mentorship",
+      "category": "uiux",
+      "featured": true,
+      "cover": "assets/img/cover-mentorship.webp",
+      "summary": "A desktop web platform that connects learners with experienced mentors — from discovery and mentor profiles to calendar slots and a confirmed booking.",
+      "duration": null,
+      "tools": ["Figma"]
+    },
+    {
+      "slug": "zguard-home-care",
+      "title": "ZGuard Home Care",
+      "category": "uiux",
+      "featured": true,
+      "cover": "assets/img/cover-zguard.webp",
+      "case": "zguard",
+      "summary": "A desktop e-commerce website for a natural home-care brand selling across six categories — five pages in one visual language, all designed by me.",
+      "duration": null,
+      "tools": ["Figma"]
+    },
+    {
+      "slug": "organicity",
+      "title": "Organicity",
+      "category": "uiux",
+      "featured": true,
+      "cover": "assets/img/cover-organicity.webp",
+      "summary": "An organic food app that connects you directly with local farmers — plastic-free, chemical-free and traceable from farm to door.",
+      "duration": null,
+      "tools": ["Figma"]
+    },
+    {
+      "slug": "graphic-design-work",
+      "title": "Social & Brand Graphics",
+      "category": "graphic",
+      "featured": true,
+      "cover": "assets/img/world-graphic.webp",
+      "case": "graphic",
+      "summary": "Social posts, launch campaigns and brand material — including Green Tiger's EV-conversion launch in English, Kannada and Hindi.",
+      "duration": null,
+      "tools": ["Illustrator", "Photoshop"]
+    },
     {
       "slug": "levique",
       "title": "Levique",
@@ -31,10 +119,11 @@
       "title": "Packaging Design",
       "category": "graphic",
       "home": true,
+      "featured": true,
       "card": "assets/img/packaging.webp",
-      "case": null,
-      "summary": "Packaging and gift-box concepts for festive and everyday products, designed around shelf presence and the unboxing moment.",
-      "duration": null,
+      "case": "packaging",
+      "summary": "Packaging for Lumiere, MOOZA milk, LuxeHue makeup, Vervain and festive Christmas gifting — designed around shelf presence and the unboxing moment.",
+      "duration": "2 weeks",
       "tools": ["Illustrator", "Photoshop"]
     },
     {
@@ -71,16 +160,6 @@
       "summary": "A delightful cake app designed for customisation, discovery and effortless ordering, making every celebration more creative, personal and memorable.",
       "duration": "1 week",
       "tools": ["Figma", "Illustrator"]
-    },
-    {
-      "slug": "puresail",
-      "title": "Puresail",
-      "category": "product",
-      "home": false,
-      "card": "assets/img/puresail.webp",
-      "summary": "A boat-shaped water purifier that stores water in its hull, runs on solar power and reuses wastewater for hydroponics, built to sit naturally in modern kitchens.",
-      "duration": "2 weeks",
-      "tools": ["Fusion 360", "Photoshop"]
     }
   ]
 }
