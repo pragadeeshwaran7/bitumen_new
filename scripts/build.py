@@ -102,7 +102,6 @@ def card(p, prefix):
 def cover(p, prefix):
     return f"""<a class="cover reveal" href="{prefix}projects/{p['slug']}.html">
             <span class="cover__img"><img src="{prefix}{p['cover']}" alt="{e(p['title'])}" loading="lazy" width="299" height="500"></span>
-            <span class="cover__text">{e(p['summary'])}</span>
           </a>"""
 
 
