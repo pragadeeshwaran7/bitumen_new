@@ -198,21 +198,13 @@ def category_page(key):
     cat = CATS[key]
     items = [p for p in PROJECTS if p["category"] == key]
     featured = [p for p in items if p.get("featured") and exists(p.get("cover"))]
-    others = [p for p in items if p not in featured]
     covers_html = ""
     if featured:
         covers_html = ('<div class="covers">\n          ' +
                        "\n          ".join(cover(p, "") for p in featured) + "\n        </div>")
+    # Category pages show only the featured covers; the other projects stay on
+    # the homepage and Work page.
     others_html = ""
-    if others:
-        others_html = f"""
-    <section class="container cat-more" aria-labelledby="more-title">
-      <span class="eyebrow">More {e(cat['name'])}</span>
-      <h2 class="section-title" id="more-title">More things <span class="accent">I’ve worked on.</span></h2>
-      <div class="project-grid">
-          {"\n          ".join(card(p, "") for p in others)}
-      </div>
-    </section>"""
     out = head(f"{cat['name']} — Swetha S J", cat["lead"], "")
     out += nav("", "work")
     out += f"""
